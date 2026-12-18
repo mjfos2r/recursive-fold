@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursive Fold · A statement about a statement</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#090f19;--line:#283544;--muted:#a1b1c4;--a:#55ead2;--c:#b99aff;--n:#ffae68}
+body{margin:0;background:var(--page);color:#f1f3ee;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1660px;margin:auto;padding:0 clamp(14px,3vw,54px)}
+header,.row,.tools,.stats,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{height:78px;border-bottom:1px solid var(--line);gap:18px}
+h1{font:normal clamp(24px,2.9vw,36px) Georgia;margin:0;letter-spacing:-.035em}
+h2{font:normal 27px Georgia;margin:8px 0}
+small,.num,dt{font:12px/1.55 ui-monospace,monospace;color:var(--muted);letter-spacing:.05em}
+small,dt{text-transform:uppercase;font-size:11px;letter-spacing:.13em}
+a{color:var(--a);text-underline-offset:4px}
+.right{margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,28vw,425px)}
+.view{position:relative;min-height:560px;overflow:hidden;background:#080e19;border:1px solid var(--line);border-top:0;border-left:0}
+#space{height:100%;width:100%;position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none}
+#space:active{cursor:grabbing}
+#space svg{display:block;width:100%;height:100%}
+.stats,.tools{position:absolute;left:18px;right:18px;pointer-events:none}
+.stats{top:18px}.tools{bottom:16px;gap:6px}
+.tools button,.stats button{pointer-events:auto}
+aside{padding:24px 0 24px 25px;min-width:0}
+section+section{border-top:1px solid var(--line);margin-top:19px;padding-top:17px}
+button,select,input,textarea{font:inherit}
+button,select,textarea{background:#101c2a;color:inherit;border:1px solid #324356;border-radius:8px;padding:8px 12px}
+button,select{cursor:pointer;font-size:13px;min-height:38px}
+button:hover,select:hover{border-color:#90abbd;background:#1b2b3d}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,textarea:focus,select:focus{outline:2px solid var(--a)}
+button.primary{background:var(--a);color:#012e2b;border:none;font-weight:650}
+textarea{width:100%;resize:vertical;min-height:60px;margin-top:8px;font-size:16px}
+input[type=range]{accent-color:var(--a);width:100%;margin:10px 0;cursor:ew-resize}
+select{min-width:0;padding:6px}
+p{margin:8px 0;color:var(--muted);font-size:14px}
+label{font-size:13px;color:var(--muted)}
+#formula{font:23px/1.25 ui-monospace,monospace;overflow-wrap:anywhere;margin:10px 0}
+#sentence{font:19px/1.36 Georgia;margin:10px 0;overflow-wrap:anywhere;min-height:52px}
+#trail{display:flex;gap:5px;flex-wrap:wrap}
+#trail button{padding:3px 9px;min-height:32px}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}
+.ops button{padding:8px 3px;border-color:currentColor}
+#context{padding:16px 0;border-bottom:1px solid var(--line)}
+#context label{display:flex;gap:7px;align-items:center}
+#context select{max-width:154px}
+footer{justify-content:space-between;padding:13px 0 24px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;color:var(--muted)}
+details p{max-width:78ch}
+@media(max-width:780px){
+header{height:60px;gap:8px}header small,.hint{display:none}
+.grid{display:block}.view{height:clamp(360px,60vh,620px);min-height:0;border-right:0}
+aside{padding:14px 0}.tools,.stats{left:4px;right:4px}
+.tools{bottom:7px}.tools button,.stats button{padding:5px 8px}
+.stats{top:7px}#context{gap:8px;padding:10px 0}#context select{max-width:128px}
+select{font-size:16px}#sentence{min-height:0}.num{font-size:11px}
+}
+</style>
+<main>
+<header>
+<svg width="34" height="38" viewBox="-20 -20 40 40" aria-hidden="true" fill="none" stroke-width="1.7">
+<ellipse rx="18" ry="7" stroke="#55ead2"/><ellipse rx="18" ry="7" transform="rotate(60)" stroke="#b99aff"/><ellipse rx="18" ry="7" transform="rotate(-60)" stroke="#ffae68"/><circle r="2.5" fill="white"/></svg>
+<h1>Recursive Fold</h1><small>Statement explorer</small>
+<a class="right" href="https://github.com/mjfos2r/recursive-fold/blob/main/essay.md">Read essay ↗</a>
+</header>
+<div id="context" class="row">
+<label>Credit<select id="who"><option>Alice</option><option>Bob</option><option>Eve</option></select></label>
+<label>Label<select id="kind"><option>conjecture</option><option>factual</option><option>counterfactual</option><option>fabricated</option><option>mystical</option><option>common knowledge</option><option>divinely revealed</option></select></label>
+<small class="right">Hypothetical labels</small>
+</div>
+<div class="grid">
+<div class="view">
+<div id="space" role="img" aria-label="Three-dimensional tree of statements. Drag to rotate or use the controls to follow a path."></div>
+<div class="stats"><span class="num" id="counts"></span><button class="right" id="spin">Orbit</button><button id="reset">Reset view</button></div>
+<div class="tools"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><span class="hint num">Drag to orbit · Select a point</span><button class="right" id="shot">Save SVG ↓</button></div>
+</div>
+<aside>
+<section>
+<div class="row"><small>Selected path</small><button class="right" id="seed">To seed</button></div>
+<div aria-live="polite"><div id="formula"></div><div id="sentence"></div></div>
+<div id="trail"></div>
+<p id="why"></p>
+<div class="ops"><button data-op="A" style="color:var(--a)">A · Attribute</button><button data-op="C" style="color:var(--c)">C · Classify</button><button data-op="N" style="color:var(--n)">N · Negate</button></div>
+</section>
+<section>
+<div class="row"><small>Expansion</small><span class="right num" id="level"></span></div>
+<div class="row" style="margin:10px 0"><button id="restart">Start at S</button><button id="stepE">Step E</button><button class="primary" id="stepF">Step F</button><button id="all">Full tree</button></div>
+<p id="status"></p>
+<div class="row"><label for="fold">Spatial fold</label><span class="right num" id="percent"></span></div>
+<input type="range" min="0" max="100" value="76" id="fold">
+</section>
+<section><label for="text"><small>Seed statement · S</small></label>
+<textarea maxlength="240" id="text" rows="2">The signal came from the sea.</textarea>
+<p>Every node reuses this premise. The evidence count stays fixed.</p></section>
+</aside></div>
+<details><summary>How to read the model</summary>
+<p>Start at S and step E once. This adds three children. Reset to S and step F once. F also expands the attribution and classification children, giving ten nodes including the seed. A second step can operate on every result.</p>
+<p>Paths are written in traversal order. AC means attribute first, then classify the attribution, written C(A(S)). Compare CA. The speaker and listener of quoted words stay fixed. Try “I heard you.”</p>
+<p>Choose a colored button to follow or add a child. Breadcrumbs return to earlier steps. At depth five, move up to explore another branch. Nodes record syntax, so two negations are still two operations.</p>
+<p>The spatial fold bends the same tree inward. Drag with a pointer or use the arrow keys outside the controls. The plus and minus buttons zoom. The SVG captures the current projection. All text stays in this tab.</p>
+</details>
+<footer><small>One seed · Three operators · Five levels</small><a href="https://github.com/mjfos2r/recursive-fold">Source ↗</a></footer>
+</main>
+<script id="model">
+const Fold = (()=>{
+  const ops='ACN', limit=5, colors={A:'#55ead2',C:'#b99aff',N:'#ffae68',S:'#fff7dc'};
+  const steps={E:['A','C','N'],F:['A','C','N','AA','AC','AN','CA','CC','CN']};
+  // A path records operations from the seed outward. Each step reads a snapshot.
+  function step(paths,rule){
+    const result=new Set(paths);
+    for(const p of paths) for(const s of steps[rule])
+      if(p.length+s.length<=limit) result.add(p+s);
+    return result;
+  }
+  function full(n=limit){
+    let paths=new Set(['']);
+    for(let i=0;i<n;i++) paths=step(paths,'E');
+    return paths;
+  }
+  function describe(path,seed,who,kind){
+    let formula='S', sentence=seed;
+    for(const op of path){
+      formula=op+'('+formula+')';
+      sentence=({A:'The following statement is credited to '+who,C:'The following statement is labeled “'+kind+'”',N:'It is false that'})[op]+' ⟨'+sentence+'⟩';
+    }
+    return {formula,sentence};
+  }
+  // Concentric sectors in an open disk roll into a corrugated shell.
+  function point(p,f){
+    const n=p.length;
+    if(!n) return [0,0,0];
+    let a=-Math.PI/2;
+    for(let i=0;i<n;i++)a+=(ops.indexOf(p[i])-1)*2*Math.PI/3**(i+1);
+    const t=n/limit, phase=a+0.4*t+f*1.15*t;
+    const r=(1-f)*t+f*Math.sin(t*2.8);
+    const z=f*(0.62-0.78*Math.cos(2.8*t)-0.62*t)+t*(0.21*Math.sin(3*a+4*t)+0.09*Math.cos(9*a+3*t));
+    return [r*Math.cos(phase),r*Math.sin(phase),z];
+  }
+  function project([x,y,z],yaw,pitch){
+    const h=x*Math.cos(yaw)-y*Math.sin(yaw),v=y*Math.cos(yaw)+x*Math.sin(yaw);
+    const d=v*Math.sin(pitch)+z*Math.cos(pitch), k=4/(4-d);
+    return [h*k,(v*Math.cos(pitch)-z*Math.sin(pitch))*k,d,k];
+  }
+  return {ops,limit,colors,step,full,describe,point,project};
+})();
+</script>
+<script id="scene">
+function scene(paths,selected,f,yaw,pitch,zoom,w,h){
+  const {point,project,colors}=Fold;
+  const scale=Math.min(w*.43,(h-62)*.445)*zoom, ox=w/2,oy=h/2;
+  const map=v=>{
+    let [x,y,d,k]=project(v,yaw,pitch);
+    return {x:ox+x*scale,y:oy+y*scale,d,k};
+  };
+  const pos=new Map(), layers=[], fix=x=>x.toFixed(2), xy=q=>fix(q.x)+' '+fix(q.y);
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><radialGradient id="sky"><stop stop-color="#172841"/><stop offset="1" stop-color="#080e19"/></radialGradient><radialGradient id="halo"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#sky)"/>';
+  const circle=(q,r,props)=>'<circle cx="'+fix(q.x)+'" cy="'+fix(q.y)+'" r="'+fix(r)+'" '+props+'/>';
+  // A fixed measuring ring and ticks separate screen coordinates from the moving graph.
+  let ticks='';
+  for(let j=0;j<120;j++){
+    const u=j*Math.PI/60, edge=Math.min(w,h)*.443;
+    const tick=r=>xy({x:ox+Math.sin(u)*r,y:oy+Math.cos(u)*r});
+    ticks+='M'+tick(edge)+'L'+tick(edge-(j%10?3:10));
+  }
+  svg+='<path d="'+ticks+'" stroke="#405571" fill="none" opacity=".64"/>';
+  for(const r of [.36,.72,1]){
+    let arc='';
+    for(let i=0;i<=96;i++){
+      let a=i*Math.PI/48;
+      arc+=(i?'L':'M')+xy(map([r*Math.cos(a),r*Math.sin(a),0]));
+    }
+    svg+='<path d="'+arc+'" stroke="#597b99" fill="none" opacity=".29" stroke-dasharray="2 6"/>';
+  }
+  for(const p of paths)pos.set(p,map(point(p,f)));
+  for(const [p,q] of pos){
+    const n=p.length, hot=selected.startsWith(p), color=colors[p.slice(-1)||'S'];
+    const parent=pos.get(p.slice(0,-1));
+    if(n){
+      const cx=(parent.x+q.x)/2+(q.y-parent.y)*.22,cy=(parent.y+q.y)/2-(q.x-parent.x)*.22;
+      let d='M'+xy(parent)+'Q'+fix(cx)+' '+fix(cy)+' '+xy(q);
+      let line='<path fill="none" stroke="'+color+'" d="'+d+'"';
+      layers.push([(parent.d+q.d)/2, line+' stroke-width="'+(hot?9:4)+'" opacity="'+(hot ? .16 : .035)+'"/>'+line+' stroke-width="'+(hot?2.7:1.65-n*.15)+'" opacity="'+(hot?1:Math.max(.18,.58+q.d*.26-n*.04))+'"/>']);
+    }
+    const r=(n?Math.max(2.1,6-n*.82):8)*q.k*(hot?1.25:1);
+    let body=circle(q,r*2.4,'fill="'+color+'" opacity=".09"')+circle(q,r,'fill="'+color+'"')+circle({x:q.x-r*.23,y:q.y-r*.28},r*.43,'fill="url(#halo)"');
+    if(p===selected)body+=circle(q,r+6,'fill="none" stroke="white" stroke-width="1.4"');
+    layers.push([q.d+.025,'<g opacity="'+(hot?1:Math.min(1,.78+q.d*.38))+'">'+body+'</g>']);
+  }
+  svg+=layers.sort((a,b)=>a[0]-b[0]).map(t=>t[1]).join('');
+  let q=pos.get(selected);
+  if(q){
+    const label=selected||'S', width=label.length*8+16;
+    const x=Math.max(6,Math.min(w-width-6,q.x-width/2)), y=Math.max(6,Math.min(h-28,q.y-42));
+    svg+='<g transform="translate('+x+' '+y+')"><rect width="'+width+'" height="21" rx="5" fill="#f7f8f2"/><text x="'+width/2+'" y="15" text-anchor="middle" font-family="monospace" font-size="13" fill="#142333">'+label+'</text></g>';
+  }
+  return {svg:svg+'</svg>',pos};
+}
+</script>
+<script id="controls">
+const $=id=>document.getElementById(id),space=$('space');
+let paths=Fold.full(), selected='AC', yaw=-.53,pitch=.62,zoom=1,spin=false,frame,scheduled=false;
+let update='Full tree. Try AC and CA to compare the order of operations.';
+function draw(){
+  scheduled=false;
+  frame=scene(paths,selected,+$('fold').value/100,yaw,pitch,zoom,space.clientWidth,space.clientHeight);
+  space.innerHTML=frame.svg;
+}
+function redraw(){if(!scheduled){scheduled=true;requestAnimationFrame(draw)}}
+function select(p){
+  selected=p;
+  const {formula,sentence}=Fold.describe(p,$('text').value.trim()||'S',$('who').value,$('kind').value);
+  $('formula').textContent=formula;
+  $('formula').style.color=Fold.colors[p.slice(-1)||'S'];
+  $('sentence').textContent=sentence;
+  $('trail').replaceChildren();
+  for(let i=0;i<=p.length;i++){
+    const b=document.createElement('button');
+    b.textContent=i?p.slice(0,i):'S';b.onclick=()=>select(p.slice(0,i));
+    b.disabled=i===p.length;$('trail').append(b);
+  }
+  $('why').textContent=({A:'Who gets credit for the enclosed statement?',C:'The label applies to everything inside the outer brackets.',N:'Negation rejects the enclosed claim as a whole.',S:'Choose a first operation to transform the seed.'})[p.slice(-1)||'S'];
+  for(const b of document.querySelectorAll('[data-op]')) b.disabled=p.length>=Fold.limit;
+  $('level').textContent='Depth '+p.length+' / '+Fold.limit;
+  $('counts').textContent=paths.size+' nodes · '+(paths.size-1)+' edges';
+  $('status').textContent=update;
+  for(const op of 'EF')$('step'+op).disabled=Fold.step(paths,op).size===paths.size;
+  redraw();
+}
+for(const b of document.querySelectorAll('[data-op]')) b.onclick=()=>{
+  const next=selected+b.dataset.op;
+  if(!paths.has(next))update='Added one branch to the selected statement.';
+  paths.add(next);select(next);
+};
+for(const op of 'EF')$('step'+op).onclick=()=>{
+  const before=paths.size;paths=Fold.step(paths,op);
+  update=op+' added '+(paths.size-before)+' nodes. '+(op==='F'?'Attribution and classification also expand within this step.':'Each existing path grows by one operation.');
+  select(selected);
+};
+$('seed').onclick=()=>select('');
+$('restart').onclick=()=>{paths=new Set(['']);update='Step E for 4 nodes or F for 10. Both begin here.';select('')};
+$('all').onclick=()=>{paths=Fold.full();update='All paths through five operations.';select(selected)};
+for(const name of ['text','who','kind'])$(name).oninput=()=>select(selected);
+$('fold').oninput=()=>{$('percent').textContent=$('fold').value+'%';redraw()};
+$('fold').oninput();
+function magnify(x){zoom=Math.min(4,Math.max(.5,zoom*x));redraw()}
+$('out').onclick=()=>magnify(.8);$('in').onclick=()=>magnify(1.25);
+let last=0;
+function orbit(time){
+  if(!spin)return;
+  if(time-last>=33){yaw+=.00024*Math.min(60,time-last);last=time;draw()}
+  requestAnimationFrame(orbit);
+}
+function toggle(v){
+  if(v===spin)return;
+  spin=v;$('spin').textContent=v?'Pause':'Orbit';if(v)requestAnimationFrame(orbit);
+}
+$('spin').onclick=()=>toggle(!spin);
+$('reset').onclick=()=>{toggle(false);yaw=-.53;pitch=.62;zoom=1;$('fold').value=76;$('fold').oninput()};
+let drag;
+space.onpointerdown=e=>{
+  toggle(false);space.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,yaw,pitch};
+};
+space.onpointermove=e=>{
+  if(!drag)return;
+  yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=drag.pitch+(e.clientY-drag.y)*.008;redraw();
+};
+space.onpointercancel=()=>drag=null;
+space.onpointerup=e=>{
+  if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6){
+    const r=space.getBoundingClientRect();let best=19,key;
+    for(const [p,q] of frame.pos){
+      const d=Math.hypot(e.clientX-r.left-q.x,e.clientY-r.top-q.y);
+      if(d<best){key=p;best=d}
+    }
+    if(key!==undefined)select(key);
+  }
+  drag=null;
+};
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!e.key.startsWith('Arrow'))return;
+  e.preventDefault();toggle(false);
+  yaw+=e.key==='ArrowLeft'?-.12:e.key==='ArrowRight' ? .12 : 0;
+  pitch+=e.key==='ArrowUp'?-.12:e.key==='ArrowDown' ? .12 : 0;redraw();
+});
+$('shot').onclick=()=>{
+  draw();const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([frame.svg],{type:'image/svg+xml'}));
+  link.download='recursive-fold.svg';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+new ResizeObserver(redraw).observe(space);
+select(selected);
+</script>
+</html>
